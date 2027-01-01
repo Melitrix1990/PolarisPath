@@ -260,14 +260,19 @@ def from_forever(trees, text):
 
 class Pages:
     def __init__(self, folder):
-        self.folder, self.seen, self.last = folder, {}, 0
+        self.folder, self.seen, self.last, self.refused = folder, {}, 0, {}
 
     def get(self, name, url):
+        site = url.split('/')[2]
+        if site in self.refused:  # it said no, so it isn't asked again today
+            raise self.refused[site]
         if url not in self.seen:
             try:
                 self.seen[url] = self.load(name, url)
             except OSError as e:
                 self.seen[url] = Unreadable(getattr(e, 'code', None) and 'the site answered %s' % e.code or str(e))
+                if getattr(e, 'code', None) in (403, 429):
+                    self.refused[site] = self.seen[url]
         if isinstance(self.seen[url], Exception):
             raise self.seen[url]
         return self.seen[url]
