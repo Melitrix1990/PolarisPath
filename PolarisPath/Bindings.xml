@@ -1,0 +1,5 @@
+<Bindings>
+	<Binding name="POLARISPATH_TOGGLE" category="BINDING_HEADER_POLARISPATH">
+		PolarisPath_Toggle()
+	</Binding>
+</Bindings>

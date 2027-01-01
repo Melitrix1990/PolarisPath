@@ -1,0 +1,48 @@
+# Every day: reads the levelling builds on Icy Veins and Talents Forever. When one has changed, makes a new
+# version of the addon and publishes it here and on Wago Addons, whose app then updates players by itself.
+name: Guide check
+on:
+  schedule:
+    - cron: '23 16 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: guides
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the guides
+        id: guides
+        run: |
+          code=0
+          python3 tools/update_guides.py > result.txt || code=$?
+          cat result.txt
+          grep -q '^version ' result.txt && echo "version=$(sed -n 's/^version //p' result.txt)" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          rm result.txt
+      - name: Save and release the new version
+        if: steps.guides.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.guides.outputs.version }}
+        run: |
+          git config user.name 'PolarisPath guide check'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add PolarisPath CHANGELOG.md
+          git commit -m "Update the levelling builds ($VERSION)"
+          git push
+          tools/release.sh "$VERSION"
+      - name: Publish on Wago Addons
+        if: steps.guides.outputs.version
+        env:
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+          WAGO_PROJECT_ID: ${{ vars.WAGO_PROJECT_ID }}
+          VERSION: ${{ steps.guides.outputs.version }}
+        run: tools/wago.sh "$VERSION"
+      # Fails the run, so GitHub emails the owner.
+      - name: Say when a guide couldn't be read
+        if: steps.guides.outputs.code != '0'
+        run: echo "A guide couldn't be read. Its old build is still in use; see 'Read the guides' above." && exit 1

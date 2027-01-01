@@ -1,0 +1,31 @@
+## Interface: 16001, 16002
+## Title: |cffffd100PolarisPath|r
+## Notes: Follow your talent build point by point as you level. Levelling builds included, or import your own.
+## Author: Mel
+## Version: 3.1.0
+## Category: Talents
+## IconTexture: Interface\AddOns\PolarisPath\Media\Icon
+## SavedVariables: PolarisPathDB
+## SavedVariablesPerCharacter: PolarisPathCharDB
+## AddonCompartmentFunc: PolarisPath_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: PolarisPath_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: PolarisPath_OnCompartmentLeave
+
+Core.lua
+Data.lua
+Guides.lua
+Tree.lua
+Link.lua
+Player.lua
+Builds.lua
+UI\Theme.lua
+UI\Widgets.lua
+UI\Trees.lua
+UI\Dialogs.lua
+UI\Path.lua
+UI\Guide.lua
+UI\Window.lua
+UI\TalentWindow.lua
+UI\OnScreen.lua
+UI\Options.lua
+Start.lua
