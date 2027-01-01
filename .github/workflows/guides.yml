@@ -5,11 +5,29 @@ on:
   schedule:
     - cron: '23 16 * * *'
   workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload the version that's here now to Wago, without checking the guides
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: guides
 jobs:
+  upload:
+    if: inputs.upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+        run: |
+          version=$(sed -n 's/^## Version: //p' PolarisPath/PolarisPath.toc | tr -d '\r')
+          tools/package.sh "$version"
+          tools/wago.sh "$version"
   check:
+    if: ${{ !inputs.upload }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -34,12 +52,12 @@ jobs:
           git add PolarisPath CHANGELOG.md
           git commit -m "Update the levelling builds ($VERSION)"
           git push
-          tools/release.sh "$VERSION"
+          tools/package.sh "$VERSION"
+          gh release create "v$VERSION" "PolarisPath-$VERSION.zip" --title "PolarisPath $VERSION" --notes-file notes.md
       - name: Publish on Wago Addons
         if: steps.guides.outputs.version
         env:
           WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
-          WAGO_PROJECT_ID: ${{ vars.WAGO_PROJECT_ID }}
           VERSION: ${{ steps.guides.outputs.version }}
         run: tools/wago.sh "$VERSION"
       # Fails the run, so GitHub emails the owner.
