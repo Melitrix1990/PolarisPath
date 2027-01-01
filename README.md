@@ -6,6 +6,8 @@ I got tired of tabbing out to a guide every time I dinged, just to check where t
 
 Press N and PolarisPath sits next to your normal talent window. It lists your next talents with the level you'll get each one, and puts a star on the one to take now. You still click the talents yourself. It never spends a point for you.
 
+![PolarisPath beside the talent window on a level 22 Shadow priest](screenshot.png)
+
 **Where the builds come from**
 
 Levelling builds from Icy Veins and Talents Forever are already in there for every class and spec, so you can just pick one and go. If you've found a build you like better, copy its link and paste it in with Import build. Links from the Wowhead, Icy Veins and Talents Forever calculators all work. You can also put your own together from scratch.
