@@ -244,6 +244,10 @@ local function readTalentsForever(tree, rest)
         return fail("empty")
     end
     local a, b, c, order, version = match(code, "^(%d*)%-(%d*)%-(%d*)%-(%w*)%-(%d+)$")
+    if not a then -- a build without an order has one part fewer
+        a, b, c, version = match(code, "^(%d*)%-(%d*)%-(%d*)%-(%d+)$")
+        order = ""
+    end
     if not a then
         return fail("damaged")
     elseif version ~= FOREVER_LAYOUT then

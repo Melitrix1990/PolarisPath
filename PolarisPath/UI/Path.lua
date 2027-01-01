@@ -13,6 +13,8 @@ function ns.When(step)
         return "Ready to spend now"
     elseif step.level then
         return "At level " .. step.level
+    elseif ns.view.steps.full then
+        return "Not learned"
     end
     return "After level 60"
 end
@@ -90,7 +92,7 @@ function fillMenu(menu)
     for _, guide in ipairs(Builds.Guides(menu.sixty)) do
         if guide.from ~= from then
             from = guide.from
-            add(from .. (menu.sixty and " level 60 guide" or from == "Talents Forever" and " levelling builds"
+            add(from .. (menu.sixty and (from == "Icy Veins" and " level 60 guide" or " raid guide") or from == "Talents Forever" and " levelling builds"
                 or " levelling guide"), "muted")
         end
         add(guide.name, "text", function()
@@ -200,6 +202,8 @@ function UI.NextPoint(parent, width)
     card.art = card:CreateTexture(nil, "BACKGROUND", nil, -1)
     card.art:SetPoint("TOPLEFT", 1, -1)
     card.art:SetPoint("BOTTOMRIGHT", -1, 1)
+    card.emblem = Theme.Emblem(card, 92, "BACKGROUND", 1)
+    card.emblem:SetPoint("RIGHT", -8, -8)
     card.head = UI.Text(card, "strong", "gold")
     card.head:SetPoint("TOPLEFT", 14, -12)
     card.line = UI.Divider(card, width - 4)
@@ -234,6 +238,7 @@ function UI.NextPoint(parent, width)
         self.icon:SetBoth(step ~= nil)
         local t = step and ns.tree.nodes[step.id].tab or Theme.tree or 1
         Theme.Paint(self.art, t, width - 2, 112, 1, 0.3)
+        Theme.DrawEmblem(self.emblem, t, step and 0.30 or 0.16)
         self.name:SetShown(step ~= nil)
         self.when:SetShown(step ~= nil)
         self.message:SetShown(step == nil)
@@ -245,6 +250,10 @@ function UI.NextPoint(parent, width)
             self.name:SetText(node.name .. "  |cffffd100" .. step.rank .. "/" .. step.max .. "|r")
             self.when:SetText(ns.When(step))
             self.when:SetTextColor(unpack(C[step.state == "now" and "green" or "muted"]))
+        elseif view.steps.full then
+            local n = view.steps.missing
+            self.head:SetText(n == 1 and "1 point is different" or n .. " points are different")
+            self.message:SetText("All your points are spent, but not quite as in this build. Reset your talents to follow it exactly.")
         elseif guide and guide.last < ns.LAST_LEVEL then
             self.head:SetText("Time for the next part")
             self.message:SetText("This part of the guide is done. Pick the build that follows it from the menu above.")
@@ -315,6 +324,8 @@ function UI.PathList(parent, width, height, title, ahead)
     head:SetText(title)
     panel.count = UI.Text(panel, "small", "muted", "RIGHT")
     panel.count:SetPoint("TOPRIGHT", -14, -16)
+    panel.emblem = Theme.Emblem(panel, width - 60, "BACKGROUND", 1)
+    panel.emblem:SetPoint("CENTER", 0, -14)
     local scroll = CreateFrame("ScrollFrame", nil, panel)
     scroll:SetPoint("TOPLEFT", 8, -40)
     scroll:SetPoint("BOTTOMRIGHT", -14, 8)
@@ -350,7 +361,8 @@ function UI.PathList(parent, width, height, title, ahead)
 
     function panel:Draw(view)
         local steps = view.steps
-        local from = ahead and (steps.next or #steps + 1) or 1
+        local from = ahead and not steps.full and (steps.next or #steps + 1) or 1
+        Theme.DrawEmblem(self.emblem, Theme.tree, 0.12)
         total = 0
         for i = from, #steps do
             local step = steps[i]
@@ -363,7 +375,7 @@ function UI.PathList(parent, width, height, title, ahead)
                 local node, done = ns.tree.nodes[step.id], step.state == "done"
                 row.back:SetShown(i == steps.next)
                 row.level:SetText(done and "Learned" or step.state == "now" and "Ready now"
-                    or step.level and "Level " .. step.level or "After level 60")
+                    or step.level and "Level " .. step.level or steps.full and "Not learned" or "After level 60")
                 row.level:SetTextColor(unpack(C[done and "muted" or step.state == "now" and "green" or "gold"]))
                 row.icon:SetTexture(node.icon)
                 row.icon:SetEdge(done and "gold" or step.state == "now" and "green" or "gray")
@@ -383,7 +395,7 @@ function UI.PathList(parent, width, height, title, ahead)
         local key = (steps.next or total) .. ":" .. total
         if key ~= self.key then
             self.key = key
-            self:ScrollTo(ahead and 0 or ((view.editing and total or steps.next or 1) - 2) * STEP)
+            self:ScrollTo(ahead and 0 or ((view.editing and total or steps.next or steps.gap or 1) - 2) * STEP)
         else
             self:ScrollTo(offset)
         end

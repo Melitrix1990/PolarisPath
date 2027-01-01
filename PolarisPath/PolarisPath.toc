@@ -2,7 +2,7 @@
 ## Title: |cffffd100PolarisPath|r
 ## Notes: Follow your talent build point by point as you level. Levelling, raid and dungeon builds included, or import your own.
 ## Author: Mel
-## Version: 3.2.0
+## Version: 3.3.0
 ## Category: Talents
 ## IconTexture: Interface\AddOns\PolarisPath\Media\Icon
 ## SavedVariables: PolarisPathDB

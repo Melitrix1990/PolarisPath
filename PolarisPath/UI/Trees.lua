@@ -170,6 +170,12 @@ function UI.Trees(parent)
         local art = panel:CreateTexture(nil, "BACKGROUND")
         art:SetPoint("TOPLEFT", 1, -1)
         art:SetPoint("BOTTOMRIGHT", -1, 1)
+        -- The same painting again, as light, for the tree the theme comes from.
+        local lift = panel:CreateTexture(nil, "BACKGROUND", nil, 1)
+        lift:SetAllPoints(art)
+        lift:SetBlendMode("ADD")
+        local emblem = Theme.Emblem(panel, 196, "BACKGROUND", 2)
+        emblem:SetPoint("CENTER", 0, -24)
         local shade = UI.Fill(panel, "BORDER", 0, 0, 0, 0.62)
         shade:SetPoint("TOPLEFT", 1, -1)
         shade:SetPoint("TOPRIGHT", -1, -1)
@@ -189,7 +195,7 @@ function UI.Trees(parent)
         local points = UI.Text(panel, "title", "text", "RIGHT")
         points:SetPoint("TOPRIGHT", -14, -15)
         points:SetTextColor(unpack(Theme.Tree(t), 1, 3))
-        heads[t] = { points = points, art = art, name = name }
+        heads[t] = { points = points, art = art, name = name, lift = lift, emblem = emblem }
         for _, node in ipairs(tab) do
             buttons[node.id] = makeTalent(panel, node, t)
         end
@@ -207,7 +213,11 @@ function UI.Trees(parent)
         for t, head in ipairs(heads) do
             head.points:SetText(split[t])
             -- The tree the theme comes from is lit; the others stand back a little.
-            Theme.Paint(head.art, t, WIDTH - 2, HEIGHT - 2, (not Theme.tree or Theme.tree == t) and 1 or 0.62)
+            local main = Theme.tree == t
+            Theme.Paint(head.art, t, WIDTH - 2, HEIGHT - 2, (main or not Theme.tree) and 1 or 0.55)
+            Theme.Paint(head.lift, t, WIDTH - 2, HEIGHT - 2, 0.45)
+            head.lift:SetShown(main)
+            Theme.DrawEmblem(head.emblem, t, main and 0.42 or 0.10)
         end
         local nextStep = view.steps and view.steps[view.steps.next or 0]
         for id, button in pairs(buttons) do

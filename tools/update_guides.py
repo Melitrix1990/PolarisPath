@@ -1,5 +1,5 @@
 """Brings PolarisPath/Guides.lua up to date with the builds on Icy Veins (levelling, and raids and
-dungeons at level 60) and Talents Forever (levelling).
+dungeons at level 60) and Talents Forever (levelling, and raids).
 
     python3 tools/update_guides.py [--pages FOLDER] [--dry-run]
 
@@ -11,7 +11,7 @@ When something changed, the addon's version goes up by one and CHANGELOG.md says
 Exit code: 0 all fine, 1 something needs a look (what could be updated has been).
 
 Wowhead isn't read: its terms don't allow automatic reading. Its builds change only by hand."""
-import datetime, html, os, re, sys, time, urllib.request
+import datetime, html, json, os, re, sys, time, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = ROOT + '/PolarisPath/'
@@ -229,6 +229,8 @@ def from_forever(trees, text):
     """digits-digits-digits-order-layout. In the order a letter fills a talent; 1 to 4 after it is how many points
     it gets for now."""
     parts = text.split('-')
+    if len(parts) == 4:  # no order given
+        parts.insert(3, '')
     if len(parts) != 5 or not all(re.fullmatch(r'\d*', p) for p in parts[:3]):
         raise Unreadable('a link of another shape')
     if parts[4] != LAYOUT:
@@ -240,6 +242,9 @@ def from_forever(trees, text):
         for i, n in enumerate(tree):
             nodes.append(n[0])
             left[n[0]] = int(digits[i]) if i < len(digits) else 0
+    if not parts[3]:  # only the talents, without an order: the main tree first, from the top
+        return [n for i in sorted(range(3), key=lambda i: -sum(map(int, parts[i])))
+                for t in trees[i] for n in [t[0]] * left[t[0]]]
     picks = []
     steps = re.findall(r'([A-Za-z05-9])([1-4]?)', parts[3])
     if ''.join(a + b for a, b in steps) != parts[3]:
@@ -327,6 +332,20 @@ def forever_build(pages, cls, spec, guide):
     return int(links[0][0]), links[0][1]
 
 
+def forever_raid(pages, cls, name):
+    """The link of the build its raid course tells a spec to load. In Guides.lua that's "Arms, raids"."""
+    c = cls.lower()
+    page = pages.get('talents-forever_%s_raid' % c, 'https://talentsforever.com/%s/raid/course/data.json' % c)
+    try:
+        link = json.loads(page)['visuals']['raid-builds']['by'][name.split(',')[0]]['href']
+    except (ValueError, KeyError, TypeError):
+        raise Unreadable('no raid build on the page')
+    m = re.fullmatch(r'/%s/60/([0-9A-Za-z-]+)' % c, link)
+    if not m:
+        raise Unreadable('a link of another shape')
+    return m[1]
+
+
 ROW = re.compile(r'(            \{ )(\d), "([^"]*)", "([^"]*)"((?:, \d+, \d+)?)( \},)')
 
 
@@ -347,7 +366,9 @@ def update(pages):
         spec, name, levels = SPECS[cls][tab - 1], m[3], m[5]
         site = source + (', level 60' if sixty else '')
         try:
-            if sixty:
+            if sixty and source == FOREVER:
+                picks = arrange(trees[cls], from_forever(trees[cls], forever_raid(pages, cls, name)))
+            elif sixty:
                 picks = arrange(trees[cls], from_icy(trees[cls], letters[cls], icy_build60(pages, cls, tab, name)))
             elif source == ICY:
                 same = [r[0] for r in rows if r[1:4] == (cls, source, tab) and not r[5]]

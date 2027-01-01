@@ -10,7 +10,7 @@ Press N and PolarisPath sits next to your normal talent window. It lists your ne
 
 **Where the builds come from**
 
-Levelling builds from Icy Veins and Talents Forever are already in there for every class and spec, so you can just pick one and go. Hit 60 and the menu switches to Icy Veins' raid and dungeon builds, again for every spec. If you've found a build you like better, copy its link and paste it in with Import build. Links from the Wowhead, Icy Veins and Talents Forever calculators all work. You can also put your own together from scratch.
+Levelling builds from Icy Veins and Talents Forever are already in there for every class and spec, so you can just pick one and go. Hit 60 and the menu switches to raid and dungeon builds from Icy Veins and raid builds from Talents Forever, again for every spec. If you've found a build you like better, copy its link and paste it in with Import build. Links from the Wowhead, Icy Veins and Talents Forever calculators all work. You can also put your own together from scratch.
 
 The talent window changes colour to suit your build too. I'm levelling a priest, so mine is very purple.
 
@@ -32,3 +32,5 @@ Put the `PolarisPath` folder in `World of Warcraft\_forever_\Interface\AddOns`, 
 - This is the first public version. If something looks wrong, tell me your class and level and paste what `/polaris report` says.
 
 Thanks to the guide writers at Icy Veins, and to [Talents Forever](https://talentsforever.com) for sharing their data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). PolarisPath isn't connected to any of these sites.
+
+The spec emblems are icons by Lorc, Delapouite and contributors at [game-icons.net](https://game-icons.net), under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).

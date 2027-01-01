@@ -217,12 +217,17 @@ function Builds.Steps(build)
             else
                 step.state = "later"
                 if p.earned + ahead - p.unspent <= ns.MAX_POINTS then
-                    step.level = max(p.level, p.earned > 0 and 0 or p.firstLevel - 1)
-                        + ahead - p.unspent
+                    local level = max(p.level, p.earned > 0 and 0 or p.firstLevel - 1) + ahead - p.unspent
+                    step.level = level <= ns.LAST_LEVEL and level or nil
                 end
             end
         end
         steps[i] = step
+    end
+    -- Every point there is has been spent, some of them elsewhere, so there's no next one to wait for: `missing`
+    -- counts the build's points that aren't learned and `gap` is the first of them.
+    if ahead > 0 and p.unspent == 0 and p.earned >= ns.MAX_POINTS then
+        steps.full, steps.missing, steps.gap, steps.next = true, ahead, steps.next, nil
     end
     for id, rank in pairs(p.ranks) do
         steps.extra = steps.extra + max(0, rank - (counts[id] or 0))

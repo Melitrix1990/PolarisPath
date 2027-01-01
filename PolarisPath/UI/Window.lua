@@ -68,7 +68,9 @@ local function makeHeader(page)
     end)
     window.picker:SetPoint("TOPLEFT", 86, -34)
     window.subtitle = UI.Text(page, "strong", "accent")
-    window.subtitle:SetPoint("LEFT", window.picker, "RIGHT", 16, 0)
+    window.emblem = Theme.Emblem(page, 34, "ARTWORK")
+    window.emblem:SetPoint("LEFT", window.picker, "RIGHT", 14, 0)
+    window.subtitle:SetPoint("LEFT", window.emblem, "RIGHT", 8, 0)
     Theme.Watch(function()
         window.subtitle:SetTextColor(unpack(C.accent))
     end)
@@ -145,6 +147,7 @@ local function draw()
 
     local build = view.build
     window.subtitle:SetText(ns.Subtitle())
+    Theme.DrawEmblem(window.emblem, Theme.tree)
     window.path.count:SetText(build and (#build.picks .. " of 51 points") or "")
     window.path.empty:SetShown(not build or #build.picks == 0)
     window.path.empty:SetText(build and "Points appear here in the order you'll learn them."

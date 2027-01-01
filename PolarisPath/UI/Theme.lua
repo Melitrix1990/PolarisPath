@@ -6,18 +6,19 @@ local ipairs, min, max = ipairs, math.min, math.max
 local Theme = {}
 ns.Theme = Theme
 
--- Each tree's colour. `tint` repaints the tree's painting in that colour where the game's own is
--- a different one: Shadow's is a green night, and its magic is purple.
+-- Each tree's colour. `tint` repaints the tree's painting in that colour where the game's own says too little
+-- of the spec, and `at` is where its subject is (0 left, 1 right) for when the painting is cropped.
+-- Every tree also has an emblem in Media\Emblems: a lion, a bow and a trap for the hunter's.
 local TREES = {
-    WARRIOR = { { 0.98, 0.68, 0.34 }, { 1.00, 0.42, 0.30 }, { 0.53, 0.76, 0.92 } },
-    PALADIN = { { 1.00, 0.86, 0.45 }, { 1.00, 0.66, 0.42 }, { 0.93, 0.87, 0.42 } },
-    HUNTER = { { 0.58, 0.68, 1.00 }, { 0.95, 0.80, 0.48 }, { 0.48, 0.90, 0.58 } },
-    ROGUE = { { 0.50, 0.86, 0.76 }, { 0.95, 0.63, 0.42 }, { 0.64, 0.77, 0.94 } },
-    PRIEST = { { 0.98, 0.82, 0.68 }, { 1.00, 0.86, 0.42 }, { 0.76, 0.56, 1.00, tint = { 0.80, 0.52, 1.00 } } },
-    SHAMAN = { { 0.80, 0.60, 1.00 }, { 0.62, 0.66, 1.00 }, { 0.56, 0.88, 0.48 } },
-    MAGE = { { 0.78, 0.62, 1.00, tint = { 0.86, 0.66, 1.00 } }, { 1.00, 0.55, 0.26 }, { 0.54, 0.82, 1.00 } },
-    WARLOCK = { { 0.42, 0.86, 0.66 }, { 0.72, 0.92, 0.36 }, { 1.00, 0.47, 0.26 } },
-    DRUID = { { 0.46, 0.84, 0.78 }, { 1.00, 0.70, 0.42 }, { 0.68, 0.90, 0.42 } },
+    WARRIOR = { { 0.98, 0.68, 0.34, at = 0.1 }, { 1.00, 0.38, 0.28, at = 0.4 }, { 0.53, 0.76, 0.96, at = 0.1 } },
+    PALADIN = { { 1.00, 0.86, 0.45 }, { 0.66, 0.82, 1.00, at = 0.3, tint = { 0.74, 0.87, 1.00 } }, { 1.00, 0.46, 0.38, tint = { 1.00, 0.66, 0.52 } } },
+    HUNTER = { { 0.62, 0.92, 0.38, at = 0, tint = { 0.66, 1.00, 0.50 } }, { 0.98, 0.80, 0.42, at = 0.3 }, { 0.36, 0.84, 0.78 } },
+    ROGUE = { { 0.56, 0.92, 0.42, tint = { 0.62, 1.00, 0.56 } }, { 1.00, 0.52, 0.36 }, { 0.70, 0.60, 1.00, tint = { 0.72, 0.64, 1.00 } } },
+    PRIEST = { { 0.70, 0.86, 1.00, at = 0.1, tint = { 0.76, 0.88, 1.00 } }, { 1.00, 0.86, 0.42 }, { 0.76, 0.56, 1.00, tint = { 0.80, 0.52, 1.00 } } },
+    SHAMAN = { { 0.90, 0.56, 1.00, at = 0.1 }, { 0.46, 0.68, 1.00 }, { 0.52, 0.90, 0.50, at = 0.8 } },
+    MAGE = { { 0.78, 0.62, 1.00, tint = { 0.86, 0.66, 1.00 } }, { 1.00, 0.55, 0.26 }, { 0.54, 0.82, 1.00, at = 0.7 } },
+    WARLOCK = { { 0.72, 0.52, 1.00, at = 0.9, tint = { 0.74, 0.60, 1.00 } }, { 0.66, 0.94, 0.34 }, { 1.00, 0.47, 0.26, at = 0.2 } },
+    DRUID = { { 0.50, 0.68, 1.00, at = 0.3, tint = { 0.60, 0.76, 1.00 } }, { 1.00, 0.70, 0.42, at = 0.5 }, { 0.68, 0.92, 0.42 } },
 }
 
 Theme.accent = { 1, 0.82, 0 }
@@ -78,6 +79,24 @@ ns.OnRefresh(function()
     end
 end)
 
+---Adds a spec's emblem to a frame, as a mark glowing through what's behind it.
+function Theme.Emblem(parent, size, layer, sub)
+    local tex = parent:CreateTexture(nil, layer or "ARTWORK", nil, sub)
+    tex:SetSize(size, size)
+    tex:SetBlendMode("ADD")
+    return tex
+end
+
+---Draws tree `t`'s emblem in its colour. Hidden when there's no tree to show.
+function Theme.DrawEmblem(tex, t, alpha)
+    tex:SetShown(t ~= nil)
+    if t then
+        local class, color = ns.class or "", Theme.Tree(t)
+        tex:SetTexture(ns.MEDIA .. "Emblems\\" .. class:sub(1, 1) .. class:sub(2):lower() .. t)
+        tex:SetVertexColor(color[1], color[2], color[3], alpha or 1)
+    end
+end
+
 -- Paintings -----------------------------------------------------------------------------------
 
 ---Fills a texture of the given size with a tree's painting, cropped to fit. `up` is how far down the
@@ -101,8 +120,8 @@ function Theme.Paint(tex, t, width, height, light, up)
     local shape = (info.width / 3 * 0.94) / (info.height * 0.96)
     local want = width / height
     if want < shape then
-        local cut = (x1 - x0) * (1 - want / shape) / 2
-        x0, x1 = x0 + cut, x1 - cut
+        local cut, at = (x1 - x0) * (1 - want / shape), color.at or 0.5
+        x0, x1 = x0 + cut * at, x1 - cut * (1 - at)
     else
         local keep = (y1 - y0) * shape / want
         y0 = y0 + (y1 - y0 - keep) * min(1, max(0, up or 0.5))

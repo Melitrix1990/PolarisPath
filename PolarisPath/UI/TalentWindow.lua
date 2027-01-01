@@ -71,7 +71,7 @@ local LINES = { "DividerHorizontalLeft", "DividerHorizontalRight", "DividerVerti
 local paint, painted
 
 local function makePaint(frame)
-    paint = {}
+    paint = { emblems = {}, lifts = {} }
     local art = frame.ClassBackground
     local width = art:GetWidth() / 3
     for t = 1, 3 do
@@ -79,6 +79,13 @@ local function makePaint(frame)
         tex:SetPoint("TOPLEFT", art, "TOPLEFT", width * (t - 1), 0)
         tex:SetPoint("BOTTOMRIGHT", art, "BOTTOMLEFT", width * t, 0)
         paint[t] = tex
+        -- The same painting again, as light, for the build's main tree.
+        local lift = frame:CreateTexture(nil, "BACKGROUND", nil, 5)
+        lift:SetAllPoints(tex)
+        lift:SetBlendMode("ADD")
+        paint.lifts[t] = lift
+        paint.emblems[t] = Theme.Emblem(frame, width * 0.78, "BACKGROUND", 6)
+        paint.emblems[t]:SetPoint("CENTER", tex, "CENTER", 0, -20)
     end
     paint.haze = frame:CreateTexture(nil, "BACKGROUND", nil, 5)
     paint.haze:SetAllPoints(art)
@@ -101,7 +108,11 @@ local function drawPaint()
     for t = 1, 3 do
         -- The build's main tree is lit, the other two stand back.
         local light = (not Theme.tree and 0.8) or t == Theme.tree and 1 or 0.5
+        local main = t == Theme.tree
         paint[t]:SetShown(on and Theme.Third(paint[t], t, light))
+        paint.lifts[t]:SetShown(on and main and Theme.Third(paint.lifts[t], t, 0.45))
+        Theme.DrawEmblem(paint.emblems[t], t, main and 0.32 or 0.08)
+        paint.emblems[t]:SetShown(on)
     end
     paint.haze:SetShown(on)
     UI.Tint(paint.haze, C.accent, 0.07)
@@ -162,7 +173,7 @@ local function makeChoices(parent)
         head:SetText(sixty and "Raids and dungeons" or "How will you level?")
         local guides = Builds.Guides(sixty)
         for _, guide in ipairs(guides) do
-            if (sixty or guide.from == ns.guides[1].from and level <= guide.last and level >= guide.first) and n < CHOICES then
+            if guide.from == guides[1].from and (sixty or level <= guide.last and level >= guide.first) and n < CHOICES then
                 n = n + 1
                 local row = self.rows[n]
                 row.guide = guide
@@ -177,8 +188,7 @@ local function makeChoices(parent)
             self.rows[i]:Hide()
         end
         self.text:SetText(n > 0 and "Pick one of these " .. (sixty and "level 60" or "levelling") .. " builds from "
-            .. self.rows[1].guide.from .. " to follow."
-            .. ((not sixty or #guides > CHOICES) and " The menu above has more." or "")
+            .. self.rows[1].guide.from .. " to follow. The menu above has more."
             or "Import a build to see your next talents here, with the level for each.")
     end
     return box
@@ -349,8 +359,8 @@ function drawPanel()
     panel.choices:SetShown(not some)
     if some then
         panel.path:Draw(view)
-        local left = #view.build.picks - (view.steps.next or #view.build.picks + 1) + 1
-        panel.path.count:SetText(left > 0 and left .. " to go" or "")
+        local left = view.steps.missing or #view.build.picks - (view.steps.next or #view.build.picks + 1) + 1
+        panel.path.count:SetText(left > 0 and left .. (view.steps.full and " missing" or " to go") or "")
         panel.path.empty:SetShown(left <= 0)
         panel.path.empty:SetText("Nothing left to learn.")
     else
