@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PROJECT=RNLx2pNo
-STABILITY=beta # "stable" once it has been played with
+STABILITY=stable
 if [ -z "${WAGO_API_TOKEN:-}" ]; then
     echo "There's no WAGO_API_TOKEN yet, so this version isn't on Wago."
     exit 1
