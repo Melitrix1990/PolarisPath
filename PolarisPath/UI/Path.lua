@@ -67,7 +67,8 @@ local function menuRow(menu, i)
     return row
 end
 
-local function fillMenu(menu)
+local fillMenu
+function fillMenu(menu)
     local n, height, active = 0, 10, Builds.Active()
     local function add(text, color, action, build, marked)
         n = n + 1
@@ -86,20 +87,29 @@ local function fillMenu(menu)
         height = height + size
     end
     local from
-    for _, guide in ipairs(Builds.Guides()) do
+    for _, guide in ipairs(Builds.Guides(menu.sixty)) do
         if guide.from ~= from then
             from = guide.from
-            add(from .. (from == "Talents Forever" and " levelling builds" or " levelling guide"), "muted")
+            add(from .. (menu.sixty and " level 60 guide" or from == "Talents Forever" and " levelling builds"
+                or " levelling guide"), "muted")
         end
         add(guide.name, "text", function()
             ns.StopEditing()
             Builds.UseGuide(guide)
         end, nil, active ~= nil and active.guide == guide.key)
     end
-    -- Your own builds: the newest ones when there are too many for the menu.
+    if not Builds.AtLast() then
+        add(menu.sixty and "Show levelling builds" or "Show level 60 builds", "gold", function()
+            menu.sixty = not menu.sixty
+            fillMenu(menu)
+            menu:Show()
+        end)
+    end
+    -- Your own builds, and levelling builds from before level 60: the newest ones when there are too many for the menu.
     local own = {}
     for _, build in ipairs(Builds.All()) do
-        if not Builds.GuideOf(build) or not from then
+        local guide = Builds.GuideOf(build)
+        if not guide or Builds.AtLast() and not guide.sixty then
             own[#own + 1] = build
         end
     end
@@ -170,6 +180,8 @@ function UI.Picker(parent, width, level)
             return
         end
         menu:SetFrameLevel(level())
+        local guide = Builds.GuideOf(Builds.Active())
+        menu.sixty = Builds.AtLast() or guide ~= nil and guide.sixty
         fillMenu(menu)
         menu:Show()
     end))

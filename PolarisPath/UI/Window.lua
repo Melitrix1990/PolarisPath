@@ -148,7 +148,7 @@ local function draw()
     window.path.count:SetText(build and (#build.picks .. " of 51 points") or "")
     window.path.empty:SetShown(not build or #build.picks == 0)
     window.path.empty:SetText(build and "Points appear here in the order you'll learn them."
-        or "1.  Choose a levelling build from the menu at the top.\n\n"
+        or "1.  Choose a build from the menu at the top.\n\n"
         .. "2.  Or copy a link from a talent calculator and choose Import build.\n\n"
         .. "3.  Follow the star as you level.")
     for _, key in ipairs({ "link", "rename", "edit" }) do

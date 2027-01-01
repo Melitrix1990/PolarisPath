@@ -120,13 +120,12 @@ end
 
 -- The path beside the window ------------------------------------------------------------------------
 
-local CHOICES = 6 -- the most guides one class has from one site
+local CHOICES = 6 -- the most guides shown here
 
 local function makeChoices(parent)
     local box = UI.Inset(parent, 0.72)
     local head = UI.Text(box, "strong", "gold")
     head:SetPoint("TOPLEFT", 14, -14)
-    head:SetText("How will you level?")
     box.text = UI.Text(box, "body")
     box.text:SetPoint("TOPLEFT", 14, -42)
     box.text:SetPoint("TOPRIGHT", -14, -42)
@@ -159,9 +158,11 @@ local function makeChoices(parent)
         box.rows[i] = row
     end
     function box:Draw()
-        local n, level = 0, math.max(ns.player.level, ns.FIRST_LEVEL)
-        for _, guide in ipairs(Builds.Guides()) do
-            if guide.from == ns.guides[1].from and level <= guide.last and level >= guide.first and n < CHOICES then
+        local n, level, sixty = 0, math.max(ns.player.level, ns.FIRST_LEVEL), Builds.AtLast()
+        head:SetText(sixty and "Raids and dungeons" or "How will you level?")
+        local guides = Builds.Guides(sixty)
+        for _, guide in ipairs(guides) do
+            if (sixty or guide.from == ns.guides[1].from and level <= guide.last and level >= guide.first) and n < CHOICES then
                 n = n + 1
                 local row = self.rows[n]
                 row.guide = guide
@@ -175,7 +176,9 @@ local function makeChoices(parent)
         for i = n + 1, CHOICES do
             self.rows[i]:Hide()
         end
-        self.text:SetText(n > 0 and "Pick one of these levelling builds from " .. ns.guides[1].from .. " to follow. The menu above has more."
+        self.text:SetText(n > 0 and "Pick one of these " .. (sixty and "level 60" or "levelling") .. " builds from "
+            .. self.rows[1].guide.from .. " to follow."
+            .. ((not sixty or #guides > CHOICES) and " The menu above has more." or "")
             or "Import a build to see your next talents here, with the level for each.")
     end
     return box

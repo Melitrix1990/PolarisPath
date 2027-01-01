@@ -1,5 +1,6 @@
--- Levelling builds to follow: which talents the guides on Icy Veins and Talents Forever take, and in
--- which order. tools/update_guides.py keeps them up to date.
+-- Builds to follow, for levelling and (level60) for raids and dungeons: which talents
+-- the guides on Icy Veins and Talents Forever take, and in which order.
+-- tools/update_guides.py keeps them up to date.
 -- Talents Forever (https://talentsforever.com) shares its data under CC BY 4.0.
 -- Each: main tree, name, order (written as in Link.lua), and the levels it's for if not all of them.
 local _, ns = ...
@@ -19,6 +20,12 @@ ns.Guides = {
             { 3, "Protection, full guide", "2BEffHgfknkkArSqTv1BCH0Cbb" },
             { 3, "Protection, most popular", "2BEFAHKgnrSqT1B2v1dddd2q1dH0bbbb" },
         },
+        { from = "Icy Veins", level60 = true,
+            { 1, "Arms, two-handed", "0ACEFgHjKMNpQRt1BDHkM2a" },
+            { 2, "Fury, dual wield", "0CaaFEgHajM1BDhhEJkMpNSttvth" },
+            { 3, "Protection, raids", "2BEffgHKMnQrSTv1BDHk0A" },
+            { 3, "Protection, dungeons", "2BEffgHKfnPSrqTv1BCfhhhhkh2q0bb" },
+        },
     },
     PALADIN = {
         { from = "Icy Veins",
@@ -32,6 +39,13 @@ ns.Guides = {
             { 3, "Retribution, full guide", "2BCEhJddmNdRqgSt0BEJ1AC" },
             { 3, "Retribution, most popular", "2BDCEhJNmRqgSt0Beeee1A0e1C0J" },
         },
+        { from = "Icy Veins", level60 = true,
+            { 1, "Holy, Light's Vigil", "2B1AE2D0ADCHgFkMnqRSt2EJ" },
+            { 2, "Protection, toughest", "1BCEHfjjMkNqRSt2BDCJEm1j" },
+            { 2, "Protection, more damage", "1BCEHfjjMknqnnnnS0BEJDFKngqP" },
+            { 3, "Retribution", "2BCDEhJNmgRqSt1AC0BEJ" },
+            { 3, "Retribution, Holy Shock", "2BCDEhJNmgRqS0BEJfDgKfnq" },
+        },
     },
     HUNTER = {
         { from = "Icy Veins",
@@ -43,6 +57,15 @@ ns.Guides = {
             { 1, "Beast Mastery, most popular", "0ACEbHgKmpQRs1CFDGmmmmk" },
             { 2, "Marksmanship, most popular", "1CFAGkMPqRjN0A1s2a", 10, 49 },
             { 3, "Survival, most popular", "2ADeeeHGMQsPT1C2v1ffff2RK0A1fj" },
+        },
+        { from = "Icy Veins", level60 = true,
+            { 1, "Beast Mastery", "0ACEbgHmKpQRs1CFDGM" },
+            { 2, "Marksmanship, no pet", "1CFDGMkNPRs2A0A1eeeeAej" },
+            { 2, "Marksmanship, with a pet", "1CFDGMkNppRs0ACEbhhhhgm2aaaa" },
+            { 3, "Survival, melee and ranged", "2ADeeeHGMQPsTv1CFjDemmmmk" },
+            { 3, "Survival, melee only", "1C2ADeeeHGMQRs1fff0ACbbbHmkk" },
+            { 3, "Survival, ranged with melee", "1C2ADeeeHGMQPsT1FDjhkM" },
+            { 3, "Survival, ranged only", "1C2ADeeeHGeeKbPQbT1FDejkmmmm0a" },
         },
     },
     ROGUE = {
@@ -56,6 +79,13 @@ ns.Guides = {
             { 2, "Combat, full guide", "1BAffEjfKhnPqqsRttVwtttq0BcccDcchJffm" },
             { 2, "Combat, most popular", "1BAEFjKHnQPsRVTw0CDFJG" },
             { 3, "Subtlety, most popular", "2CFDKHjnMEsrT1BA2v1F0CFDh" },
+        },
+        { from = "Icy Veins", level60 = true,
+            { 1, "Assassination, Mutilate", "0CDFhgJkkkmnnPqSt1BADFKHnQ2c" },
+            { 2, "Combat, Sinister Strike", "0CDFGJm1ABeFGKHnPQRsTvwvvvv" },
+            { 2, "Combat, Backstab", "1BADFHKqqPqnRstttVw0CDFJ2C" },
+            { 2, "Combat, Venom", "1ABeFGHKnPQRstV0CDFGJmkkkkq" },
+            { 3, "Subtlety, bleeds", "2CGDeHjKnMrsp1aaBaf0CDffhf2eeTv1ff" },
         },
     },
     PRIEST = {
@@ -72,6 +102,11 @@ ns.Guides = {
             { 3, "Shadow, full guide", "0B2CEFahJaamNapQadRssstss0CfffMjHf" },
             { 3, "Shadow, most popular", "2BEFaaGhJmNaaQpS1A2t0CDGjKhnn" },
         },
+        { from = "Icy Veins", level60 = true,
+            { 1, "Discipline", "0CFjHMKqSrTv1CEAfHMj" },
+            { 2, "Holy", "1BCEfHKPqRssts0CfffddMjdKq" },
+            { 3, "Shadow", "2AEddddfhJmKNQpSt1A0CDffMff" },
+        },
     },
     SHAMAN = {
         { from = "Icy Veins",
@@ -84,6 +119,13 @@ ns.Guides = {
             { 2, "Enhancement, full guide", "1BEcchGcnPmmSmmmtRccv0BFDgAc" },
             { 2, "Enhancement, most popular", "1BEccchGnPmmSRqTmmmv0Bc1c2BC0cc" },
             { 3, "Restoration, most popular", "2ACBHjGnPqRKMs1CB" },
+        },
+        { from = "Icy Veins", level60 = true,
+            { 1, "Elemental, group support", "0BEaaaaFgJkkQpkRs1bbbb2BCeejeeedn" },
+            { 1, "Elemental, most damage", "0BEaaaaFgJkkQpkRs1bbbb2BCeej1b0a1ccc" },
+            { 2, "Enhancement, raids", "1CBEhgMnPSRqTv0BCFgdddJ" },
+            { 2, "Enhancement, dungeons", "1BCEghnpmmpmmmSRqTv2BC0ACf" },
+            { 3, "Restoration", "2BCaajaaahnkkkkqPkRshhG1B2M1C" },
         },
     },
     MAGE = {
@@ -98,6 +140,14 @@ ns.Guides = {
             { 3, "Frost, full guide", "2BEddkdddFPnSrHMAv0BGF2CGjj" },
             { 3, "Frost, most popular", "2BDccEkPnMSrTGQv0bbb", 10, 49 },
         },
+        { from = "Icy Veins", level60 = true,
+            { 1, "Arcane", "0BDFGJkPqSrTv1bbaaaa2C1CahJn" },
+            { 2, "Fire, Frostfire Bolt", "2CADfHkPneS1BAChJnpKQS" },
+            { 2, "Fire, Arcane Blast", "0BDFGkp1ABChJPnKQSt2C" },
+            { 3, "Frost, dungeons", "2ccBdddkddhhPnhSrQjcttvtttMggjja0CAD2Fg" },
+            { 3, "Frost, raids, more mana", "0ACDFEhpp2BCDkjMPSrQTnv0p" },
+            { 3, "Frost, raids, more damage", "0ACDfff2BCDkjMPSrQTnv1A2H" },
+        },
     },
     WARLOCK = {
         { from = "Icy Veins",
@@ -109,6 +159,12 @@ ns.Guides = {
             { 1, "Affliction, most popular", "0CBFGKMNqRSt1CEG2B1k" },
             { 2, "Demonology, most popular", "1DHGJMkQpsTcV0C1w0BKGM" },
             { 3, "Destruction, most popular", "2CFGhKmQpaRs1CGe2a0B2E1ek" },
+        },
+        { from = "Icy Veins", level60 = true,
+            { 1, "Affliction, Wrack", "0ABCGKMNqSt1CEGk2B0Rj" },
+            { 2, "Demonology, Succubus", "0bc1cccDhGkJNQTsVw2CBGK" },
+            { 3, "Destruction, fire", "0AB1CEGk0c2CEffGhmKpQfRsf" },
+            { 3, "Destruction, damage over time", "0ABCKmm2CFEGKhmpQRs0j" },
         },
     },
     DRUID = {
@@ -122,6 +178,13 @@ ns.Guides = {
             { 2, "Feral, full guide", "1AbbbCjHKnQpmrSmmTwz2BC0BFE" },
             { 2, "Feral, most popular", "1ADCHjKnQMprSTwz2Bccc0B2cc0EF" },
             { 3, "Restoration, most popular", "2ACDGKmPnrrrrhr0B2s0E2BQ0Fch" },
+        },
+        { from = "Icy Veins", level60 = true,
+            { 1, "Balance", "0ABcDEFhKjpQccs2ACD0R2bb" },
+            { 2, "Feral, bear", "1ACDFGHKjnMrTwVSpz2BC" },
+            { 2, "Feral, cat", "1AC2BC0Befe1bbbjHKMQrSggTgpz" },
+            { 2, "Feral, bear and cat", "1ADCjHKnpMrS2BC0BeF1ffTwzf" },
+            { 3, "Restoration", "0AF2BCDGhKmPnRs0BEhccj" },
         },
     },
 }

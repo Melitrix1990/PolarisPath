@@ -1,4 +1,5 @@
-"""Brings PolarisPath/Guides.lua up to date with the levelling builds on Icy Veins and Talents Forever.
+"""Brings PolarisPath/Guides.lua up to date with the builds on Icy Veins (levelling, and raids and
+dungeons at level 60) and Talents Forever (levelling).
 
     python3 tools/update_guides.py [--pages FOLDER] [--dry-run]
 
@@ -10,7 +11,7 @@ When something changed, the addon's version goes up by one and CHANGELOG.md says
 Exit code: 0 all fine, 1 something needs a look (what could be updated has been).
 
 Wowhead isn't read: its terms don't allow automatic reading. Its builds change only by hand."""
-import datetime, os, re, sys, time, urllib.request
+import datetime, html, os, re, sys, time, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = ROOT + '/PolarisPath/'
@@ -21,6 +22,119 @@ SPECS = {
     'PRIEST': ('discipline', 'holy', 'shadow'), 'SHAMAN': ('elemental', 'enhancement', 'restoration'),
     'MAGE': ('arcane', 'fire', 'frost'), 'WARLOCK': ('affliction', 'demonology', 'destruction'),
     'DRUID': ('balance', 'feral', 'restoration'),
+}
+# Icy Veins' raid and dungeon builds: each spec's role in its page's address, and the heading on that page of every build
+# used here by the name it has in Guides.lua. Its PvP and solo farming builds are left out.
+ROLES = {
+    'DRUID': ('ranged-dps', 'melee-dps-and-tank', 'healer'),
+    'HUNTER': ('ranged-dps', 'ranged-dps', 'melee-dps'),
+    'MAGE': ('ranged-dps', 'ranged-dps', 'ranged-dps'),
+    'PALADIN': ('healer', 'tank', 'melee-dps'),
+    'PRIEST': ('healer', 'healer', 'ranged-dps'),
+    'ROGUE': ('melee-dps', 'melee-dps', 'melee-dps'),
+    'SHAMAN': ('ranged-dps', 'melee-dps', 'healer'),
+    'WARLOCK': ('ranged-dps', 'ranged-dps', 'ranged-dps'),
+    'WARRIOR': ('melee-dps', 'melee-dps', 'tank'),
+}
+LEVEL60 = {
+    ('WARRIOR', 1): {
+        "Arms, two-handed": "Mortal Strike Two Handed Build",
+    },
+    ('WARRIOR', 2): {
+        "Fury, dual wield": "Bloodthirst Dual Wield Build",
+    },
+    ('WARRIOR', 3): {
+        "Protection, raids": "Raid Build",
+        "Protection, dungeons": "Dungeon Farming Build",
+    },
+    ('PALADIN', 1): {
+        "Holy, Light's Vigil": "Light's Vigil Talent Build",
+    },
+    ('PALADIN', 2): {
+        "Protection, toughest": "Deep Protection Talent Build",
+        "Protection, more damage": "Deep Holy Talent Build",
+    },
+    ('PALADIN', 3): {
+        "Retribution": "Unsealed Wrath Talent Build",
+        "Retribution, Holy Shock": "Shockadin Talent Build",
+    },
+    ('HUNTER', 1): {
+        "Beast Mastery": "PvE Talent Build",
+    },
+    ('HUNTER', 2): {
+        "Marksmanship, no pet": "Lone Wolf PvE Talent Build",
+        "Marksmanship, with a pet": "Pet PvE Talent Build",
+    },
+    ('HUNTER', 3): {
+        "Survival, melee and ranged": "Melee Weaving Hunter Build",
+        "Survival, melee only": "Melee Hunter Build",
+        "Survival, ranged with melee": "Melee-Weaving Ranged Talent Build",
+        "Survival, ranged only": "Ranged-Only Talent Build",
+    },
+    ('ROGUE', 1): {
+        "Assassination, Mutilate": "Mutilate Assassination",
+    },
+    ('ROGUE', 2): {
+        "Combat, Sinister Strike": "Sinister Strike Combat",
+        "Combat, Backstab": "Backtstab Combat",
+        "Combat, Venom": "Venom Combat",
+    },
+    ('ROGUE', 3): {
+        "Subtlety, bleeds": "Subtlety Bleed Build",
+    },
+    ('PRIEST', 1): {
+        "Discipline": "The Mitigation Machine",
+    },
+    ('PRIEST', 2): {
+        "Holy": "Full Throttle Group Healer",
+    },
+    ('PRIEST', 3): {
+        "Shadow": "Cookie Cutter Talent Build",
+    },
+    ('SHAMAN', 1): {
+        "Elemental, group support": "Elemental PvE Raid Support Talent Build",
+        "Elemental, most damage": "Elemental PvE Raid Maximum Throughput Talent Build",
+    },
+    ('SHAMAN', 2): {
+        "Enhancement, raids": "Standard Endgame PvE Build",
+        "Enhancement, dungeons": "Solo and Dungeon Level 60 Build",
+    },
+    ('SHAMAN', 3): {
+        "Restoration": "Restoration Standard Talent Build",
+    },
+    ('MAGE', 1): {
+        "Arcane": "Arcane Fire Talent Build",
+    },
+    ('MAGE', 2): {
+        "Fire, Frostfire Bolt": "Frostfire Bolt Talent Build",
+        "Fire, Arcane Blast": "Fire Arcane Talent Build",
+    },
+    ('MAGE', 3): {
+        "Frost, dungeons": "Deep Frost Build",
+        "Frost, raids, more mana": "Cone of Cold Raiding Build - Arcane Meditation",
+        "Frost, raids, more damage": "Cone of Cold Raiding Build - Incineration",
+    },
+    ('WARLOCK', 1): {
+        "Affliction, Wrack": "Wrack Build",
+    },
+    ('WARLOCK', 2): {
+        "Demonology, Succubus": "Demonic Pact Succubus Build",
+    },
+    ('WARLOCK', 3): {
+        "Destruction, fire": "Demonic Sacrifice Destruction Fire Talent Build",
+        "Destruction, damage over time": "Pandemic Destruction DoT Talent Build",
+    },
+    ('DRUID', 1): {
+        "Balance": "Balance Default - Eclipse & DoTs",
+    },
+    ('DRUID', 2): {
+        "Feral, bear": "Bear Tank Focused Talent Build",
+        "Feral, cat": "Cat DPS Talent Build",
+        "Feral, bear and cat": "Hybrid Bear and Cat Talent Build",
+    },
+    ('DRUID', 3): {
+        "Restoration": "Restoration Default Build",
+    },
 }
 ONE = "abcdefghjkmnpqrstvwzxyilou468-~!"  # the same letters as Link.lua
 ALL = "ABCDEFGHJKMNPQRSTVWZXYILOU579_^."
@@ -67,6 +181,24 @@ def check(trees, picks):
             raise Unreadable('point %d is not allowed' % i)
         ranks[node] = ranks.get(node, 0) + 1
         spent[t] += 1
+
+
+def arrange(trees, picks):
+    """The same points in an order the game allows, as close to the given one as can be. At level 60 a calculator's
+    order may have been changed since and no longer work, but all points are spent at once then."""
+    left, done = list(picks), []
+    while left:
+        for i, node in enumerate(left):
+            try:
+                check(trees, done + [node])
+            except Unreadable:
+                continue
+            done.append(left.pop(i))
+            break
+        else:
+            raise Unreadable('%d points that are not allowed' % len(left))
+    check(trees, done)
+    return done
 
 
 def encode(trees, picks):
@@ -158,6 +290,22 @@ def icy_builds(pages, cls, spec):
     return re.findall(r'data-talentcalculator-pointsurl="#tc-([0-9A-Za-z]+)[~"]', page)
 
 
+def icy_build60(pages, cls, tab, name):
+    """The raid or dungeon build under the heading that LEVEL60 has for it"""
+    page_name = '%s-%s-%s-pve-spec-builds-talents' % (SPECS[cls][tab - 1], cls.lower(), ROLES[cls][tab - 1])
+    page = pages.get('icy-veins_' + page_name, 'https://www.icy-veins.com/wow-forever/' + page_name)
+    wanted, heading, found = LEVEL60[cls, tab][name], None, []
+    for head, build in re.findall(r'<h[2-4]\b[^>]*>(.*?)</h[2-4]>|data-talentcalculator-pointsurl="#tc-([0-9A-Za-z]+)[~"]',
+                                  page, re.S):
+        if build and heading == wanted:
+            found.append(build)
+        elif not build:
+            heading = ' '.join(html.unescape(re.sub(r'<[^>]*>', '', head)).split())
+    if len(found) != 1:
+        raise Unreadable('%d builds called "%s" on the page instead of 1' % (len(found), wanted))
+    return found[0]
+
+
 def forever_build(pages, cls, spec, guide):
     """(level it runs to, link) from a spec's own guide, or from the order most players plan"""
     c = cls.lower()
@@ -181,20 +329,23 @@ def update(pages):
     trees, text = load_trees(), read(ADDON + 'Guides.lua')
     body, tail = text.split('ns.IcyLetters = {')
     letters = dict(re.findall(r'    ([A-Z]+) = "([^"]+)"', tail))
-    lines, cls, source, rows = body.split('\n'), None, None, []
+    lines, cls, source, sixty, rows = body.split('\n'), None, None, False, []
     for i, line in enumerate(lines):
         if m := re.match(r'    ([A-Z]+) = \{', line):
             cls = m[1]
         elif m := re.match(r'        \{ from = "([^"]+)"', line):
-            source = m[1]
+            source, sixty = m[1], 'level60 = true' in line
         elif m := ROW.fullmatch(line.rstrip('\r')):
-            rows.append((i, cls, source, int(m[2]), m))
+            rows.append((i, cls, source, int(m[2]), m, sixty))
     changed, problems = [], []
-    for i, cls, source, tab, m in rows:
+    for i, cls, source, tab, m, sixty in rows:
         spec, name, levels = SPECS[cls][tab - 1], m[3], m[5]
+        site = source + (', level 60' if sixty else '')
         try:
-            if source == ICY:
-                same = [r[0] for r in rows if r[1:4] == (cls, source, tab)]
+            if sixty:
+                picks = arrange(trees[cls], from_icy(trees[cls], letters[cls], icy_build60(pages, cls, tab, name)))
+            elif source == ICY:
+                same = [r[0] for r in rows if r[1:4] == (cls, source, tab) and not r[5]]
                 builds = icy_builds(pages, cls, spec)
                 if len(builds) != len(same):
                     raise Unreadable('%d builds on the page instead of %d' % (len(builds), len(same)))
@@ -207,12 +358,12 @@ def update(pages):
                 continue
             check(trees[cls], picks)
         except Unreadable as e:
-            problems.append('%s %s (%s): %s' % (cls.title(), name, source, e))
+            problems.append('%s %s (%s): %s' % (cls.title(), name, site, e))
             continue
         order = encode(trees[cls], picks)
         if (order, levels) != (m[4], m[5]):
             lines[i] = '%s%d, "%s", "%s"%s%s' % (m[1], tab, name, order, levels, m[6])
-            changed.append('%s: %s (%s)' % (cls.title(), name, source))
+            changed.append('%s: %s (%s)' % (cls.title(), name, site))
     return '\n'.join(lines) + 'ns.IcyLetters = {' + tail, changed, problems
 
 

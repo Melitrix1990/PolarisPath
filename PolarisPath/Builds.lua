@@ -56,25 +56,38 @@ function Builds.Delete(build)
     ns.Refresh()
 end
 
--- Levelling guides --------------------------------------------------------------------------------
+-- Guides ------------------------------------------------------------------------------------------
 
 ns.LAST_LEVEL = 60
 
----Keeps this class's guides from Guides.lua as one list: { key, from, tab, name, order, first, last }.
+---Keeps this class's guides from Guides.lua as one list: { key, from, tab, name, order, first, last,
+---sixty }, where sixty marks a build for raids and dungeons at the last level.
 function ns.LoadGuides()
     local list = {}
     for _, source in ipairs(ns.Guides[ns.class] or {}) do
         for _, g in ipairs(source) do
-            list[#list + 1] = { key = source.from .. ": " .. g[2], from = source.from, tab = g[1], name = g[2],
+            local sixty = source.level60 == true
+            list[#list + 1] = { key = source.from .. (sixty and " 60: " or ": ") .. g[2], sixty = sixty, from = source.from, tab = g[1], name = g[2],
                 order = g[3], first = g[4] or ns.FIRST_LEVEL, last = g[5] or ns.LAST_LEVEL }
         end
     end
     ns.guides, ns.Guides = list, nil
 end
 
----The guides worth showing: all of them while levelling, none at the last level.
-function Builds.Guides()
-    return ns.player.level < ns.LAST_LEVEL and ns.guides or {}
+---The guides worth showing: the ones for raids and dungeons at level 60, or the levelling ones, of which
+---there are none once the character is 60.
+function Builds.Guides(sixty)
+    local list = {}
+    for _, guide in ipairs(ns.guides) do
+        if guide.sixty == (sixty == true) and (guide.sixty or not Builds.AtLast()) then
+            list[#list + 1] = guide
+        end
+    end
+    return list
+end
+
+function Builds.AtLast()
+    return ns.player.level >= ns.LAST_LEVEL
 end
 
 function Builds.GuideOf(build)
@@ -95,7 +108,7 @@ function Builds.UseGuide(guide)
     end
     local from = Link.FromOrder(ns.tree, guide.order)
     if from then
-        local build = Builds.Save(guide.name .. " (" .. guide.from .. ")", from.picks, "link")
+        local build = Builds.Save(guide.name .. (guide.sixty and ", level 60 (" or " (") .. guide.from .. ")", from.picks, "link")
         build.guide, build.guideOrder = guide.key, guide.order
         return build
     end
@@ -105,12 +118,12 @@ end
 ---and hasn't chosen a build. None before the first point, when it could be any of them.
 function Builds.Suggest()
     local p = ns.player
-    if not repaired or not p.ready or p.spent == 0 or p.level >= ns.LAST_LEVEL
+    if not repaired or not p.ready or p.spent == 0 or Builds.AtLast()
         or ns.char.offered[p.group] or Builds.Active() then
         return nil
     end
     local best, most
-    for _, guide in ipairs(ns.guides) do
+    for _, guide in ipairs(Builds.Guides()) do
         if guide.from == ns.guides[1].from and p.level >= guide.first and p.level <= guide.last then
             local from = Link.FromOrder(ns.tree, guide.order)
             local ranks, score = from and Tree.Ranks(ns.tree, from.picks) or {}, 0

@@ -6,7 +6,7 @@ local UI = ns.UI
 
 local STEPS = {
     "Press your talents key, usually N. PolarisPath sits beside the game's own talent window.",
-    "Choose a levelling build from its menu, or import one you found or made yourself.",
+    "Choose a build from its menu, for levelling or for level 60, or import one you found or made yourself.",
     "Spend each point on the talent with the star.",
 }
 local PLAYING = {
